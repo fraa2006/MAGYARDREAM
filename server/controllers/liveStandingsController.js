@@ -7,7 +7,7 @@ const LEAGUES = [
 const STANDINGS = {
   nb1: {
     league: { name: 'Nemzeti Bajnokság I', short: 'NB I' },
-    season: '2024/25',
+    season: '2025/26',
     standings: [
       { rank: 1,  team: { name: 'ETO FC Győr' },            all: { played: 31, win: 18, draw: 9,  lose: 4,  goals: { for: 60, against: 30 } }, goalsDiff: 30,  points: 63, form: 'DWWWW' },
       { rank: 2,  team: { name: 'Ferencvárosi TC' },         all: { played: 31, win: 19, draw: 5,  lose: 7,  goals: { for: 59, against: 31 } }, goalsDiff: 28,  points: 62, form: 'WLWWW' },
@@ -27,7 +27,7 @@ const STANDINGS = {
     league: { name: 'Nemzeti Bajnokság II', short: 'NB II' },
     season: '2025/26',
     standings: [
-      { rank: 1,  team: { name: 'Vasas' },         all: { played: 27, win: 18, draw: 4,  lose: 5,  goals: { for: 53, against: 20 } }, goalsDiff: 33,  points: 58, form: 'WGYWW' },
+      { rank: 1,  team: { name: 'Vasas' },         all: { played: 27, win: 18, draw: 4,  lose: 5,  goals: { for: 53, against: 20 } }, goalsDiff: 33,  points: 58, form: 'WLWWW' },
       { rank: 2,  team: { name: 'Honvéd FC' },     all: { played: 27, win: 17, draw: 4,  lose: 6,  goals: { for: 45, against: 21 } }, goalsDiff: 24,  points: 55, form: 'DLWWW' },
       { rank: 3,  team: { name: 'Kecskeméti TE' }, all: { played: 27, win: 15, draw: 3,  lose: 9,  goals: { for: 46, against: 33 } }, goalsDiff: 13,  points: 48, form: 'WWWWL' },
       { rank: 4,  team: { name: 'Mezőkövesd' },    all: { played: 27, win: 12, draw: 7,  lose: 8,  goals: { for: 35, against: 31 } }, goalsDiff: 4,   points: 43, form: 'DLWLW' },
@@ -47,7 +47,7 @@ const STANDINGS = {
   },
   u19: {
     league: { name: 'U19 Nemzeti Bajnokság', short: 'U19' },
-    season: '2024/25',
+    season: '2025/26',
     standings: [
       { rank: 1,  team: { name: 'Budapest Honvéd U19' },                  all: { played: 17, win: 14, draw: 1, lose: 2,  goals: { for: 53, against: 8  } }, goalsDiff: 45,  points: 43, form: 'WWWWW' },
       { rank: 2,  team: { name: 'MTK Budapest U19' },                     all: { played: 16, win: 14, draw: 0, lose: 2,  goals: { for: 51, against: 20 } }, goalsDiff: 31,  points: 42, form: 'WWWWW' },
