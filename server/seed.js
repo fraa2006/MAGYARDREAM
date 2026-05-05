@@ -44,13 +44,13 @@ const u19 = leagues[2];
 console.log(`✅ ${leagues.length} leghe create (NB I, NB II, U19)`);
 
 const season = await Season.create({
-  name: '2024-25',
+  name: '2025-26',
   league: nb1._id,
   startDate: new Date('2025-07-25'),
   endDate: new Date('2026-05-31'),
   active: true,
 });
-console.log('✅ Stagione 2024-25 creata');
+console.log('✅ Stagione NB I 2025-26 creata');
 
 const teamsData = [
   { shortName: 'GYR',  name: 'ETO FC Győr',            city: 'Győr',            founded: 1904, stadium: 'ETO Park',                  capacity: 12600, primaryColor: '#2B7A30', secondaryColor: '#FFFFFF' },
@@ -1077,10 +1077,10 @@ console.log(`✅ ${nb2MatchDocs.length} partite NB II create (giornate 1-27)`);
 
 // ── U19 Nemzeti Bajnokság 2024/25 ────────────────────────────────────────────
 const u19Season = await Season.create({
-  name: '2024-25', league: u19._id,
-  startDate: new Date('2024-08-17'), endDate: new Date('2025-05-31'), active: true,
+  name: '2025-26', league: u19._id,
+  startDate: new Date('2025-08-16'), endDate: new Date('2026-05-30'), active: true,
 });
-console.log('✅ Stagione U19 2024-25 creata');
+console.log('✅ Stagione U19 2025-26 creata');
 
 const u19TeamsData = [
   { shortName: 'HON19', name: 'Budapest Honvéd U19',         city: 'Budapest',       primaryColor: '#E30613', secondaryColor: '#000000' },
@@ -1130,7 +1130,7 @@ for (let leg = 0; leg < 2; leg++) {
   const lk = [...u19Keys];
   for (let r = 0; r < nU - 1; r++) {
     const md = leg * (nU - 1) + r + 1;
-    const dayMs = new Date('2024-08-17').getTime() + (md - 1) * 7 * 24 * 3600 * 1000;
+    const dayMs = new Date('2025-08-16').getTime() + (md - 1) * 7 * 24 * 3600 * 1000;
     for (let i = 0; i < nU / 2; i++) {
       const hk = leg === 0 ? lk[i] : lk[nU - 1 - i];
       const ak = leg === 0 ? lk[nU - 1 - i] : lk[i];
