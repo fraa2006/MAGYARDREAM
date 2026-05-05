@@ -40,6 +40,7 @@ const leaguesData = [
 const leagues = await League.insertMany(leaguesData);
 const nb1 = leagues[0];
 const nb2 = leagues[1];
+const u19 = leagues[2];
 console.log(`✅ ${leagues.length} leghe create (NB I, NB II, U19)`);
 
 const season = await Season.create({
@@ -684,8 +685,8 @@ let _rng = 1337;
 const rnd = () => { _rng = (_rng * 1664525 + 1013904223) & 0x7fffffff; return _rng / 0x7fffffff; };
 const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
 
-const scorer = (tid) => {
-  const tp = teamPlayersMap[tid.toString()] || {};
+const scorer = (tid, tpMap) => {
+  const tp = tpMap[tid.toString()] || {};
   const r = rnd();
   const pool = r < 0.55 && tp.FW?.length ? tp.FW
              : r < 0.90 && tp.MF?.length ? tp.MF
@@ -694,19 +695,19 @@ const scorer = (tid) => {
   return pool?.length ? pick(pool) : null;
 };
 
-const assister = (tid, scoreId) => {
-  const tp = teamPlayersMap[tid.toString()] || {};
+const assister = (tid, scoreId, tpMap) => {
+  const tp = tpMap[tid.toString()] || {};
   const pool = [...(tp.MF||[]), ...(tp.FW||[]), ...(tp.DF||[])].filter(p => p.toString() !== scoreId?.toString());
   return pool.length ? pick(pool) : null;
 };
 
-const fouler = (tid) => {
-  const tp = teamPlayersMap[tid.toString()] || {};
+const fouler = (tid, tpMap) => {
+  const tp = tpMap[tid.toString()] || {};
   const pool = [...(tp.MF||[]), ...(tp.DF||[]), ...(tp.FW||[])];
   return pool.length ? pick(pool) : null;
 };
 
-const generateEvents = (homeId, awayId, homeScore, awayScore) => {
+const generateEvents = (homeId, awayId, homeScore, awayScore, tpMap) => {
   const events = [];
   const used = new Set();
   const nextMin = (lo, hi) => {
@@ -716,25 +717,25 @@ const generateEvents = (homeId, awayId, homeScore, awayScore) => {
   };
 
   for (let i = 0; i < homeScore; i++) {
-    const s = scorer(homeId); if (!s) continue;
+    const s = scorer(homeId, tpMap); if (!s) continue;
     const ev = { type: 'goal', minute: nextMin(1, 90), team: homeId, player: s };
-    if (rnd() > 0.42) { const a = assister(homeId, s); if (a) ev.player2 = a; }
+    if (rnd() > 0.42) { const a = assister(homeId, s, tpMap); if (a) ev.player2 = a; }
     events.push(ev);
   }
   for (let i = 0; i < awayScore; i++) {
-    const s = scorer(awayId); if (!s) continue;
+    const s = scorer(awayId, tpMap); if (!s) continue;
     const ev = { type: 'goal', minute: nextMin(1, 90), team: awayId, player: s };
-    if (rnd() > 0.42) { const a = assister(awayId, s); if (a) ev.player2 = a; }
+    if (rnd() > 0.42) { const a = assister(awayId, s, tpMap); if (a) ev.player2 = a; }
     events.push(ev);
   }
   const nY = Math.floor(rnd() * 2) + 2;
   for (let i = 0; i < nY; i++) {
     const tid = rnd() > 0.5 ? homeId : awayId;
-    const p = fouler(tid); if (p) events.push({ type: 'yellow_card', minute: nextMin(10, 88), team: tid, player: p });
+    const p = fouler(tid, tpMap); if (p) events.push({ type: 'yellow_card', minute: nextMin(10, 88), team: tid, player: p });
   }
   if (rnd() < 0.13) {
     const tid = rnd() > 0.5 ? homeId : awayId;
-    const p = fouler(tid); if (p) events.push({ type: 'red_card', minute: nextMin(30, 90), team: tid, player: p });
+    const p = fouler(tid, tpMap); if (p) events.push({ type: 'red_card', minute: nextMin(30, 90), team: tid, player: p });
   }
   return events;
 };
@@ -750,7 +751,7 @@ const matchDocs = MATCHES_RAW.map(([matchday, dateStr, homeShort, homeScore, awa
   status: 'finished',
   homeScore,
   awayScore,
-  events: generateEvents(T[homeShort]._id, T[awayShort]._id, homeScore, awayScore),
+  events: generateEvents(T[homeShort]._id, T[awayShort]._id, homeScore, awayScore, teamPlayersMap),
 }));
 
 await Match.insertMany(matchDocs);
@@ -779,6 +780,28 @@ const nb2Teams = await Team.insertMany(nb2TeamsData.map(t => ({ ...t, leagues: [
 console.log(`✅ ${nb2Teams.length} squadre NB II create`);
 
 const T2 = Object.fromEntries(nb2Teams.map(t => [t.shortName, t]));
+
+const NB2_FN = ['Ádám','Bence','Dávid','Gábor','Imre','Kristóf','Márk','Péter','Roland','Sándor','Tamás','Zoltán','László','Norbert','Richárd','Attila'];
+const NB2_LN = ['Balogh','Fekete','Farkas','Horváth','Juhász','Kovács','Kiss','Magyar','Molnár','Nagy','Papp','Simon','Szabó','Tóth','Varga','Vincze'];
+const NB2_POS = ['GK','DF','DF','DF','MF','MF','MF','MF','FW','FW','FW','FW'];
+const nb2PlayersData = [];
+let _nb2pi = 0;
+for (const team of nb2Teams) {
+  for (let i = 0; i < NB2_POS.length; i++) {
+    nb2PlayersData.push({ firstName: NB2_FN[(_nb2pi + i) % NB2_FN.length], lastName: NB2_LN[(_nb2pi * 2 + i + 7) % NB2_LN.length], position: NB2_POS[i], number: i + 1, nationality: 'HU', team: team._id, active: true });
+  }
+  _nb2pi += 3;
+}
+const nb2Players = await Player.insertMany(nb2PlayersData);
+console.log(`✅ ${nb2Players.length} giocatori NB II creati`);
+const teamPlayersMap2 = {};
+for (const p of nb2Players) {
+  const tid = p.team.toString();
+  if (!teamPlayersMap2[tid]) teamPlayersMap2[tid] = { FW: [], MF: [], DF: [] };
+  if (p.position === 'FW') teamPlayersMap2[tid].FW.push(p._id);
+  else if (p.position === 'MF') teamPlayersMap2[tid].MF.push(p._id);
+  else if (p.position === 'DF') teamPlayersMap2[tid].DF.push(p._id);
+}
 
 const nb2Season = await Season.create({
   name: '2025-26',
@@ -1046,11 +1069,87 @@ const nb2MatchDocs = NB2_MATCHES_RAW.map(([matchday, dateStr, homeShort, homeSco
   status: 'finished',
   homeScore,
   awayScore,
-  events: [],
+  events: generateEvents(T2[homeShort]._id, T2[awayShort]._id, homeScore, awayScore, teamPlayersMap2),
 }));
 
 await Match.insertMany(nb2MatchDocs);
 console.log(`✅ ${nb2MatchDocs.length} partite NB II create (giornate 1-27)`);
+
+// ── U19 Nemzeti Bajnokság 2024/25 ────────────────────────────────────────────
+const u19Season = await Season.create({
+  name: '2024-25', league: u19._id,
+  startDate: new Date('2024-08-17'), endDate: new Date('2025-05-31'), active: true,
+});
+console.log('✅ Stagione U19 2024-25 creata');
+
+const u19TeamsData = [
+  { shortName: 'HON19', name: 'Budapest Honvéd U19',         city: 'Budapest',       primaryColor: '#E30613', secondaryColor: '#000000' },
+  { shortName: 'MTK19', name: 'MTK Budapest U19',            city: 'Budapest',       primaryColor: '#003580', secondaryColor: '#FFFFFF' },
+  { shortName: 'DVC19', name: 'Debreceni VSC U19',           city: 'Debrecen',       primaryColor: '#E30613', secondaryColor: '#FFFFFF' },
+  { shortName: 'ILL19', name: 'Illés Akadémia U19',          city: 'Szombathely',    primaryColor: '#003DA5', secondaryColor: '#FFFFFF' },
+  { shortName: 'FER19', name: 'Ferencvárosi TC U19',         city: 'Budapest',       primaryColor: '#007A4D', secondaryColor: '#FFFFFF' },
+  { shortName: 'DVK19', name: 'Diósgyőri VTK U19',          city: 'Miskolc',        primaryColor: '#DC143C', secondaryColor: '#000000' },
+  { shortName: 'PUS19', name: 'Puskás Akadémia U19',         city: 'Felcsút',        primaryColor: '#002B7F', secondaryColor: '#FFD700' },
+  { shortName: 'GYR19', name: 'Győri ETO U19',               city: 'Győr',           primaryColor: '#2B7A30', secondaryColor: '#FFFFFF' },
+  { shortName: 'KUB19', name: 'Kubala Akadémia U19',         city: 'Budapest',       primaryColor: '#003DA5', secondaryColor: '#FFFFFF' },
+  { shortName: 'FEH19', name: 'Fehérvár FC U19',             city: 'Székesfehérvár', primaryColor: '#DC143C', secondaryColor: '#003DA5' },
+  { shortName: 'SZG19', name: 'Szeged-Csanád U19',          city: 'Szeged',         primaryColor: '#E30613', secondaryColor: '#FFFFFF' },
+  { shortName: 'UJP19', name: 'Újpest FC U19',               city: 'Budapest',       primaryColor: '#5B0D8F', secondaryColor: '#FFFFFF' },
+];
+const u19Teams = await Team.insertMany(u19TeamsData.map(t => ({ ...t, leagues: [u19._id], active: true, stadium: 'Akadémia', capacity: 500 })));
+const T19 = Object.fromEntries(u19Teams.map(t => [t.shortName, t]));
+console.log(`✅ ${u19Teams.length} squadre U19 create`);
+
+const U19_FN = ['Ádám','Bence','Dávid','Gábor','Imre','Kristóf','Márk','Péter','Roland','Sándor','Tamás','Zoltán','László','Norbert'];
+const U19_LN = ['Balogh','Fekete','Farkas','Horváth','Juhász','Kovács','Kiss','Magyar','Molnár','Nagy','Papp','Simon','Szabó','Tóth'];
+const U19_POS = ['GK','DF','DF','DF','MF','MF','MF','MF','FW','FW','FW','FW','MF','DF'];
+const u19PlayersData = [];
+let _u19pi = 0;
+for (const team of u19Teams) {
+  for (let i = 0; i < U19_POS.length; i++) {
+    u19PlayersData.push({ firstName: U19_FN[(_u19pi + i) % U19_FN.length], lastName: U19_LN[(_u19pi * 2 + i + 5) % U19_LN.length], position: U19_POS[i], number: i + 1, nationality: 'HU', team: team._id, active: true, dateOfBirth: new Date(`${2006 + (i < 7 ? 0 : 1)}-${String((i % 12) + 1).padStart(2, '0')}-15`) });
+  }
+  _u19pi += 2;
+}
+const u19Players = await Player.insertMany(u19PlayersData);
+console.log(`✅ ${u19Players.length} giocatori U19 creati`);
+const teamPlayersMapU19 = {};
+for (const p of u19Players) {
+  const tid = p.team.toString();
+  if (!teamPlayersMapU19[tid]) teamPlayersMapU19[tid] = { FW: [], MF: [], DF: [] };
+  if (p.position === 'FW') teamPlayersMapU19[tid].FW.push(p._id);
+  else if (p.position === 'MF') teamPlayersMapU19[tid].MF.push(p._id);
+  else if (p.position === 'DF') teamPlayersMapU19[tid].DF.push(p._id);
+}
+
+const u19Keys = Object.keys(T19);
+const nU = u19Keys.length;
+const gs = () => { const r = rnd(); return r < 0.25 ? 0 : r < 0.55 ? 1 : r < 0.80 ? 2 : r < 0.93 ? 3 : 4; };
+const u19MatchDocs = [];
+for (let leg = 0; leg < 2; leg++) {
+  const lk = [...u19Keys];
+  for (let r = 0; r < nU - 1; r++) {
+    const md = leg * (nU - 1) + r + 1;
+    const dayMs = new Date('2024-08-17').getTime() + (md - 1) * 7 * 24 * 3600 * 1000;
+    for (let i = 0; i < nU / 2; i++) {
+      const hk = leg === 0 ? lk[i] : lk[nU - 1 - i];
+      const ak = leg === 0 ? lk[nU - 1 - i] : lk[i];
+      const hs = gs(), as = gs();
+      u19MatchDocs.push({
+        homeTeam: T19[hk]._id, awayTeam: T19[ak]._id,
+        league: u19._id, season: u19Season._id, matchday: md,
+        date: new Date(dayMs + i * 3600 * 1000), venue: 'Akadémia',
+        status: 'finished', homeScore: hs, awayScore: as,
+        events: generateEvents(T19[hk]._id, T19[ak]._id, hs, as, teamPlayersMapU19),
+      });
+    }
+    const last = lk[nU - 1];
+    for (let j = nU - 1; j > 1; j--) lk[j] = lk[j - 1];
+    lk[1] = last;
+  }
+}
+await Match.insertMany(u19MatchDocs);
+console.log(`✅ ${u19MatchDocs.length} partite U19 create (giornate 1-22)`);
 
 const standingsData = [
   {
