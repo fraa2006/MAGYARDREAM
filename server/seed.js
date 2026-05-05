@@ -670,6 +670,75 @@ const MATCHES_RAW = [
   [31, '2026-04-24T17:00:00', 'KAZ',  0, 0, 'MTK'],
 ];
 
+// ── Event generation ─────────────────────────────────────────────────────────
+const teamPlayersMap = {};
+for (const p of players) {
+  const tid = p.team.toString();
+  if (!teamPlayersMap[tid]) teamPlayersMap[tid] = { FW: [], MF: [], DF: [] };
+  if (p.position === 'FW') teamPlayersMap[tid].FW.push(p._id);
+  else if (p.position === 'MF') teamPlayersMap[tid].MF.push(p._id);
+  else if (p.position === 'DF') teamPlayersMap[tid].DF.push(p._id);
+}
+
+let _rng = 1337;
+const rnd = () => { _rng = (_rng * 1664525 + 1013904223) & 0x7fffffff; return _rng / 0x7fffffff; };
+const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+
+const scorer = (tid) => {
+  const tp = teamPlayersMap[tid.toString()] || {};
+  const r = rnd();
+  const pool = r < 0.55 && tp.FW?.length ? tp.FW
+             : r < 0.90 && tp.MF?.length ? tp.MF
+             : tp.DF?.length            ? tp.DF
+             : [...(tp.FW||[]), ...(tp.MF||[]), ...(tp.DF||[])];
+  return pool?.length ? pick(pool) : null;
+};
+
+const assister = (tid, scoreId) => {
+  const tp = teamPlayersMap[tid.toString()] || {};
+  const pool = [...(tp.MF||[]), ...(tp.FW||[]), ...(tp.DF||[])].filter(p => p.toString() !== scoreId?.toString());
+  return pool.length ? pick(pool) : null;
+};
+
+const fouler = (tid) => {
+  const tp = teamPlayersMap[tid.toString()] || {};
+  const pool = [...(tp.MF||[]), ...(tp.DF||[]), ...(tp.FW||[])];
+  return pool.length ? pick(pool) : null;
+};
+
+const generateEvents = (homeId, awayId, homeScore, awayScore) => {
+  const events = [];
+  const used = new Set();
+  const nextMin = (lo, hi) => {
+    let m, t = 0;
+    do { m = Math.floor(rnd() * (hi - lo + 1)) + lo; t++; } while (used.has(m) && t < 25);
+    used.add(m); return m;
+  };
+
+  for (let i = 0; i < homeScore; i++) {
+    const s = scorer(homeId); if (!s) continue;
+    const ev = { type: 'goal', minute: nextMin(1, 90), team: homeId, player: s };
+    if (rnd() > 0.42) { const a = assister(homeId, s); if (a) ev.player2 = a; }
+    events.push(ev);
+  }
+  for (let i = 0; i < awayScore; i++) {
+    const s = scorer(awayId); if (!s) continue;
+    const ev = { type: 'goal', minute: nextMin(1, 90), team: awayId, player: s };
+    if (rnd() > 0.42) { const a = assister(awayId, s); if (a) ev.player2 = a; }
+    events.push(ev);
+  }
+  const nY = Math.floor(rnd() * 2) + 2;
+  for (let i = 0; i < nY; i++) {
+    const tid = rnd() > 0.5 ? homeId : awayId;
+    const p = fouler(tid); if (p) events.push({ type: 'yellow_card', minute: nextMin(10, 88), team: tid, player: p });
+  }
+  if (rnd() < 0.13) {
+    const tid = rnd() > 0.5 ? homeId : awayId;
+    const p = fouler(tid); if (p) events.push({ type: 'red_card', minute: nextMin(30, 90), team: tid, player: p });
+  }
+  return events;
+};
+
 const matchDocs = MATCHES_RAW.map(([matchday, dateStr, homeShort, homeScore, awayScore, awayShort]) => ({
   homeTeam: T[homeShort]._id,
   awayTeam: T[awayShort]._id,
@@ -681,7 +750,7 @@ const matchDocs = MATCHES_RAW.map(([matchday, dateStr, homeShort, homeScore, awa
   status: 'finished',
   homeScore,
   awayScore,
-  events: [],
+  events: generateEvents(T[homeShort]._id, T[awayShort]._id, homeScore, awayScore),
 }));
 
 await Match.insertMany(matchDocs);
