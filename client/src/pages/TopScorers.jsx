@@ -7,7 +7,7 @@ import ErrorMessage from '../components/common/ErrorMessage.jsx';
 const LEAGUES = [
   { slug: 'nb1', name: 'NB I' },
   { slug: 'nb2', name: 'NB II' },
-];
+]; // only active leagues
 
 function Medal({ position }) {
   if (position === 1) return <span className="text-xl">🥇</span>;
