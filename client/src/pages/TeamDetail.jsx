@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import MatchCard from '../components/matches/MatchCard.jsx';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import ErrorMessage from '../components/common/ErrorMessage.jsx';
+import { countryFlag } from '../utils/countryFlag.js';
 
 const POSITION_ORDER = ['GK', 'DF', 'MF', 'FW'];
 
@@ -113,7 +114,9 @@ export default function TeamDetail() {
 
                           <div className="flex-1 min-w-0">
                             <p className="font-semibold text-gray-900 truncate">{p.firstName} {p.lastName}</p>
-                            <p className="text-xs text-brand-muted">{p.nationality}</p>
+                            <p className="text-xs text-brand-muted">
+                              {p.nationality ? `${countryFlag(p.nationality)} ${p.nationality}` : '—'}
+                            </p>
                           </div>
 
                           <div className="flex items-center gap-1 shrink-0">

@@ -4,6 +4,7 @@ import { useApi } from '../hooks/useApi.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import ErrorMessage from '../components/common/ErrorMessage.jsx';
+import { countryFlag } from '../utils/countryFlag.js';
 
 const POSITION_COLORS = {
   GK: 'bg-yellow-100 text-yellow-700 border-yellow-200',
@@ -69,7 +70,9 @@ export default function PlayerDetail() {
                 {positionLabel}
               </span>
               {player.nationality && (
-                <span className="text-sm text-brand-muted">{player.nationality}</span>
+                <span className="text-sm text-brand-muted">
+                  {countryFlag(player.nationality)} {player.nationality}
+                </span>
               )}
             </div>
             {player.team && (
@@ -86,7 +89,7 @@ export default function PlayerDetail() {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         {[
-          { label: t.player.nationality, value: player.nationality || '—' },
+          { label: t.player.nationality, value: player.nationality ? `${countryFlag(player.nationality)} ${player.nationality}` : '—' },
           { label: t.player.age, value: age ? `${age} ${t.player.years}` : '—' },
           { label: t.player.birthdate, value: player.dateOfBirth ? format(new Date(player.dateOfBirth), 'dd/MM/yyyy') : '—' },
           { label: t.player.position, value: positionLabel || '—' },
