@@ -1,6 +1,6 @@
 [[redirects]]
   from = "/api/*"
-  to = "https://magyar-dream.onrender.com/api/:splat"
+  to = "https://magyar-dream-production.up.railway.app/api/:splat"
   status = 200
   force = true
 
