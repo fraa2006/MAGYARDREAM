@@ -8,7 +8,7 @@ const LEAGUES = [
   { slug: 'nb1', name: 'NB I' },
   { slug: 'nb2', name: 'NB II' },
   { slug: 'u19', name: 'U19' },
-];
+]; // v2
 
 function Medal({ position }) {
   if (position === 1) return <span className="text-xl">🥇</span>;
