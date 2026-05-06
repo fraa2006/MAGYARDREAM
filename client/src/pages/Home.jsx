@@ -36,15 +36,14 @@ const LEAGUES = [
 export default function Home() {
   const { t, lang } = useLanguage();
 
-  const { weekAgoISO, todayISO, nextWeekISO } = useMemo(() => {
+  const { todayISO, nextWeekISO } = useMemo(() => {
     const now = new Date();
-    const wa = new Date(now); wa.setDate(now.getDate() - 7);
     const nw = new Date(now); nw.setDate(now.getDate() + 7);
-    return { weekAgoISO: wa.toISOString(), todayISO: now.toISOString(), nextWeekISO: nw.toISOString() };
+    return { todayISO: now.toISOString(), nextWeekISO: nw.toISOString() };
   }, []);
 
   const { data: recentMatches, loading: loadingRecent } = useApi('/matches', {
-    status: 'finished', from: weekAgoISO, limit: 5,
+    status: 'finished', limit: 5,
   });
   const { data: upcomingMatches, loading: loadingUpcoming } = useApi('/matches', {
     status: 'scheduled', from: todayISO, to: nextWeekISO, limit: 5,
@@ -54,8 +53,8 @@ export default function Home() {
 
   const STATS = [
     { value: '3', label: t.home.statLeagues },
-    { value: '24', label: t.home.statTeams },
-    { value: '2024/25', label: t.home.statSeason },
+    { value: '40', label: t.home.statTeams },
+    { value: '2025/26', label: t.home.statSeason },
     { value: '🇭🇺', label: t.home.statCountry },
   ];
 
@@ -154,7 +153,7 @@ export default function Home() {
               {loadingStandings ? <LoadingSpinner /> : (
                 <div className="card overflow-hidden">
                   <div className="px-3 py-2 border-b border-brand-border bg-gray-50/50 text-xs font-semibold text-brand-muted">
-                    Nemzeti Bajnokság I · 2024/25
+                    Nemzeti Bajnokság I · 2025/26
                   </div>
                   <table className="w-full text-sm">
                     <tbody>

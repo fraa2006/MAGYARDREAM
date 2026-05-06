@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { format } from 'date-fns';
@@ -12,10 +12,8 @@ const CHECK = (
 );
 
 export default function Premium() {
-  const { user, refreshUser } = useAuth();
+  const { user } = useAuth();
   const { t } = useLanguage();
-  const navigate = useNavigate();
-  const [modal, setModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -31,13 +29,10 @@ export default function Premium() {
     setError('');
     setLoading(true);
     try {
-      await api.post('/subscription/upgrade');
-      await refreshUser();
-      setModal(false);
-      navigate('/dashboard');
+      const { data } = await api.post('/subscription/create-checkout-session');
+      window.location.href = data.url;
     } catch (err) {
       setError(err.response?.data?.message || t.common.error);
-    } finally {
       setLoading(false);
     }
   };
@@ -90,6 +85,10 @@ export default function Premium() {
             ))}
           </ul>
 
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-600 text-sm mb-4">{error}</div>
+          )}
+
           {!user ? (
             <div className="space-y-3">
               <Link to="/register" className="btn-primary w-full py-3 text-center block">
@@ -101,31 +100,31 @@ export default function Premium() {
               </p>
             </div>
           ) : (
-            <button onClick={() => setModal(true)} className="btn-primary w-full py-3">
-              {t.premium.cta}
+            <button
+              onClick={handleUpgrade}
+              disabled={loading}
+              className="btn-primary w-full py-3 flex items-center justify-center gap-2"
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                  </svg>
+                  {t.common.loading}
+                </>
+              ) : (
+                t.premium.cta
+              )}
             </button>
           )}
-        </div>
-      )}
 
-      {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
-            <div className="text-3xl mb-3">⚽</div>
-            <h2 className="text-lg font-bold text-gray-900 mb-2">{t.premium.modalTitle}</h2>
-            <p className="text-sm text-brand-muted mb-6">{t.premium.modalDesc}</p>
-
-            {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-600 text-sm mb-4">{error}</div>
-            )}
-
-            <div className="flex gap-3">
-              <button onClick={() => setModal(false)} className="btn-secondary flex-1 py-2.5">{t.premium.modalCancel}</button>
-              <button onClick={handleUpgrade} disabled={loading} className="btn-primary flex-1 py-2.5">
-                {loading ? t.common.loading : t.premium.modalConfirm}
-              </button>
-            </div>
-          </div>
+          <p className="text-center text-xs text-brand-muted mt-4 flex items-center justify-center gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Pagamento sicuro tramite Stripe
+          </p>
         </div>
       )}
     </div>

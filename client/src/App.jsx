@@ -20,6 +20,7 @@ import ManageMatchEvents from './pages/Admin/ManageMatchEvents.jsx';
 import TopScorers from './pages/TopScorers.jsx';
 import Scout from './pages/Scout.jsx';
 import Premium from './pages/Premium.jsx';
+import PremiumSuccess from './pages/PremiumSuccess.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import MatchDetail from './pages/MatchDetail.jsx';
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/classifiche-live" element={<LiveStandings />} />
           <Route path="/scout" element={<Scout />} />
           <Route path="/premium" element={<Premium />} />
+          <Route path="/premium/successo" element={<UserRoute><PremiumSuccess /></UserRoute>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/dashboard" element={<UserRoute><Dashboard /></UserRoute>} />

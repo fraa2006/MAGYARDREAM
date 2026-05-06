@@ -21,7 +21,7 @@ const translations = {
       btnResults: 'Ultimi risultati',
       btnScorers: 'Marcatori',
       statLeagues: 'Campionati',
-      statTeams: 'Squadre NB I',
+      statTeams: 'Squadre',
       statSeason: 'Stagione',
       statCountry: 'Ungheria',
       recentResults: 'Ultimi risultati',
@@ -64,7 +64,9 @@ const translations = {
     calendar: {
       title: 'Calendario',
       allLeagues: 'Tutte le leghe',
-      noMatches: 'Nessuna partita in programma nei prossimi 30 giorni',
+      allMatchdays: 'Tutte le giornate',
+      matchday: 'Giornata',
+      noMatches: 'Nessuna partita trovata',
     },
     teams: {
       title: 'Squadre',
@@ -92,6 +94,7 @@ const translations = {
       notStarted: 'La partita non è ancora iniziata',
     },
     player: {
+      seasonStats: 'Statistiche stagione',
       nationality: 'Nazionalità',
       age: 'Età',
       birthdate: 'Data di nascita',
@@ -128,6 +131,9 @@ const translations = {
       noVideos: 'Nessun video disponibile. Sii il primo a caricare le tue giocate!',
       views: 'visualizzazioni',
       postedBy: 'di',
+      statsVideos: 'Video caricati',
+      statsPremium: 'Giocatori premium',
+      statsScouts: 'Scout attivi',
     },
     premium: {
       title: 'Magyar Dream Premium',
@@ -209,7 +215,7 @@ const translations = {
       btnResults: 'Latest Results',
       btnScorers: 'Top Scorers',
       statLeagues: 'Leagues',
-      statTeams: 'NB I Teams',
+      statTeams: 'Teams',
       statSeason: 'Season',
       statCountry: 'Hungary',
       recentResults: 'Latest Results',
@@ -252,7 +258,9 @@ const translations = {
     calendar: {
       title: 'Calendar',
       allLeagues: 'All leagues',
-      noMatches: 'No matches scheduled in the next 30 days',
+      allMatchdays: 'All matchdays',
+      matchday: 'Matchday',
+      noMatches: 'No matches found',
     },
     teams: {
       title: 'Teams',
@@ -280,6 +288,7 @@ const translations = {
       notStarted: 'The match has not started yet',
     },
     player: {
+      seasonStats: 'Season statistics',
       nationality: 'Nationality',
       age: 'Age',
       birthdate: 'Date of birth',
@@ -316,6 +325,9 @@ const translations = {
       noVideos: 'No videos available yet. Be the first to upload your highlights!',
       views: 'views',
       postedBy: 'by',
+      statsVideos: 'Videos uploaded',
+      statsPremium: 'Premium players',
+      statsScouts: 'Active scouts',
     },
     premium: {
       title: 'Magyar Dream Premium',
@@ -397,7 +409,7 @@ const translations = {
       btnResults: 'Legutóbbi eredmények',
       btnScorers: 'Gólkirályok',
       statLeagues: 'Bajnokság',
-      statTeams: 'NB I Csapat',
+      statTeams: 'Csapat',
       statSeason: 'Szezon',
       statCountry: 'Magyarország',
       recentResults: 'Legutóbbi eredmények',
@@ -440,7 +452,9 @@ const translations = {
     calendar: {
       title: 'Naptár',
       allLeagues: 'Összes bajnokság',
-      noMatches: 'Nincs tervezett mérkőzés a következő 30 napban',
+      allMatchdays: 'Összes forduló',
+      matchday: 'Forduló',
+      noMatches: 'Nem találhatók mérkőzések',
     },
     teams: {
       title: 'Csapatok',
@@ -468,6 +482,7 @@ const translations = {
       notStarted: 'A mérkőzés még nem kezdődött el',
     },
     player: {
+      seasonStats: 'Szezon statisztikák',
       nationality: 'Állampolgárság',
       age: 'Kor',
       birthdate: 'Születési dátum',
@@ -504,6 +519,9 @@ const translations = {
       noVideos: 'Még nincs elérhető videó. Légy az első, aki feltölti a játékait!',
       views: 'megtekintés',
       postedBy: 'feltöltötte',
+      statsVideos: 'Feltöltött videók',
+      statsPremium: 'Prémium játékosok',
+      statsScouts: 'Aktív scoutok',
     },
     premium: {
       title: 'Magyar Dream Prémium',

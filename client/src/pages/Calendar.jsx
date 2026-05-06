@@ -41,9 +41,9 @@ export default function Calendar() {
           {leagues?.map((l) => <option key={l._id} value={l._id}>{l.name}</option>)}
         </select>
         <select value={matchday} onChange={(e) => setMatchday(e.target.value)} className="input max-w-[160px]">
-          <option value="">Tutte le giornate</option>
-          {Array.from({ length: 34 }, (_, i) => i + 1).map((g) => (
-            <option key={g} value={g}>Giornata {g}</option>
+          <option value="">{t.calendar.allMatchdays}</option>
+          {Array.from({ length: 30 }, (_, i) => i + 1).map((g) => (
+            <option key={g} value={g}>{t.calendar.matchday} {g}</option>
           ))}
         </select>
       </div>

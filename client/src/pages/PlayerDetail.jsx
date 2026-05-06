@@ -102,7 +102,7 @@ export default function PlayerDetail() {
       </div>
 
       <div className="mb-2">
-        <h2 className="text-lg font-bold text-gray-900 mb-3">Statistiche stagione</h2>
+        <h2 className="text-lg font-bold text-gray-900 mb-3">{t.player.seasonStats}</h2>
         {statsLoading ? (
           <div className="grid grid-cols-5 gap-3">
             {[...Array(5)].map((_, i) => (

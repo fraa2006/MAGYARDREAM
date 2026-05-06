@@ -55,9 +55,9 @@ export default function Scout() {
 
       <div className="grid grid-cols-3 gap-4 mb-8">
         {[
-          { label: 'Video caricati', value: videos?.length ?? '—' },
-          { label: 'Giocatori premium', value: videos ? new Set(videos.map((v) => v.user?._id)).size : '—' },
-          { label: 'Scout attivi', value: '12+' },
+          { label: t.scout.statsVideos, value: videos?.length ?? '—' },
+          { label: t.scout.statsPremium, value: videos ? new Set(videos.map((v) => v.user?._id)).size : '—' },
+          { label: t.scout.statsScouts, value: '12+' },
         ].map((s) => (
           <div key={s.label} className="card p-4 text-center">
             <div className="text-2xl font-extrabold text-gray-900">{s.value}</div>

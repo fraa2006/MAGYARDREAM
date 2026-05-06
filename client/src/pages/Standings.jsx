@@ -69,7 +69,7 @@ export default function Standings() {
           <span style={{ color: '#477050' }}>Classifiche</span>{' '}
           <span style={{ color: '#CE2939' }}>Live</span>
         </h1>
-        <p className="text-brand-muted text-sm">Dati ufficiali · Stagione 2024/25</p>
+        <p className="text-brand-muted text-sm">Dati ufficiali · Stagione 2025/26</p>
       </div>
 
       <div className="flex gap-2 mb-6 flex-wrap">
@@ -145,7 +145,7 @@ export default function Standings() {
               <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Dati ufficiali · Stagione 2024/25
+              Dati ufficiali · Stagione 2025/26
             </div>
           </>
         )}
