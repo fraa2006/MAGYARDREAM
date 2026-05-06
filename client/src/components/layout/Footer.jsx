@@ -11,6 +11,8 @@ export default function Footer() {
     ['/calendario', t.nav.calendar],
     ['/marcatori', t.nav.scorers],
     ['/squadre', t.nav.teams],
+    ['/scout', t.nav.scout],
+    ['/premium', 'Premium'],
   ];
 
   return (
@@ -74,7 +76,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-brand-border mt-8 pt-6 text-center text-sm text-brand-muted">
-          © {new Date().getFullYear()} Magyar Dream · {t.footer.copyright}
+          © 2026 Magyar Dream · Il futuro del calcio ungherese
         </div>
       </div>
     </footer>

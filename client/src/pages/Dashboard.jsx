@@ -9,12 +9,11 @@ import LoadingSpinner from '../components/common/LoadingSpinner.jsx';
 import api from '../services/api.js';
 import { format } from 'date-fns';
 
-const POSITION_LABELS = { GK: 'Portiere', DF: 'Difensore', MF: 'Centrocampista', FW: 'Attaccante' };
-
 export default function Dashboard() {
   const { user, refreshUser, isAdmin } = useAuth();
   const canUpload = user?.isPremium || isAdmin;
   const { t } = useLanguage();
+  const POSITION_LABELS = t.player.positions;
   const [showUpload, setShowUpload] = useState(false);
 
   const { data: videos, loading, refetch } = useApi(user ? `/videos` : null);

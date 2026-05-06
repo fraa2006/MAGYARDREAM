@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { it } from 'date-fns/locale';
+import { it, enUS, hu } from 'date-fns/locale';
+import { useLanguage } from '../../context/LanguageContext.jsx';
+
+const DATE_LOCALES = { it, en: enUS, hu };
 
 function TeamLogo({ logo, name, color = '#444' }) {
   if (logo) {
@@ -17,6 +20,8 @@ function TeamLogo({ logo, name, color = '#444' }) {
 }
 
 export default function MatchCard({ match, showLeague = true }) {
+  const { lang } = useLanguage();
+  const dateLocale = DATE_LOCALES[lang] || it;
   const { homeTeam, awayTeam, homeScore, awayScore, date, status, league, matchday } = match;
   const isFinished = status === 'finished';
   const isLive = status === 'live';
@@ -45,7 +50,7 @@ export default function MatchCard({ match, showLeague = true }) {
               <span className="live-dot text-[11px] font-bold text-green-600 animate-pulse">LIVE</span>
             ) : (
               <span className="text-[11px] text-brand-muted capitalize">{
-                isFinished ? '—' : isScheduled ? format(new Date(date), 'd MMM', { locale: it }) : '—'
+                isFinished ? '—' : isScheduled ? format(new Date(date), 'd MMM', { locale: dateLocale }) : '—'
               }</span>
             )}
           </div>
@@ -79,7 +84,7 @@ export default function MatchCard({ match, showLeague = true }) {
                   {format(new Date(date), 'HH:mm')}
                 </div>
                 <div className="text-[10px] text-brand-muted mt-0.5">
-                  {format(new Date(date), 'd MMM', { locale: it })}
+                  {format(new Date(date), 'd MMM', { locale: dateLocale })}
                 </div>
               </div>
             )}
