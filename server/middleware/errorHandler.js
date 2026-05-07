@@ -2,7 +2,7 @@ export const errorHandler = (err, _req, res, _next) => {
   const status = err.statusCode || 500;
   const message = err.message || 'Errore interno del server';
 
-  console.error(`[ERROR] ${status} — ${message}`);
+  console.error(`[${status}] ${message}`);
   if (err.stack) console.error(err.stack.split('\n')[1]);
 
   if (err.name === 'ValidationError') {

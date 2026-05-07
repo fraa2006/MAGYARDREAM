@@ -27,10 +27,20 @@ function EmptyState({ icon, text }) {
   );
 }
 
+function MatchList({ loading, matches, emptyIcon, emptyText }) {
+  if (loading) return <LoadingSpinner />;
+  if (!matches?.length) return <EmptyState icon={emptyIcon} text={emptyText} />;
+  return (
+    <div className="space-y-1.5">
+      {matches.map(m => <MatchCard key={m._id} match={m} />)}
+    </div>
+  );
+}
+
 const LEAGUES = [
   { slug: 'nb1', name: 'NB I', color: '#477050', descs: { it: '1ª Divisione', en: '1st Division', hu: '1. Osztály' } },
   { slug: 'nb2', name: 'NB II', color: '#CE2939', descs: { it: '2ª Divisione', en: '2nd Division', hu: '2. Osztály' } },
-  { slug: 'u19', name: 'U19', color: '#E8A020', descs: { it: 'Primavera', en: 'Youth U19', hu: 'U19 Liga' } },
+  { slug: 'u19', name: 'U19', color: '#B45309', descs: { it: 'Primavera', en: 'Youth U19', hu: 'U19 Liga' } },
 ];
 
 export default function Home() {
@@ -42,9 +52,7 @@ export default function Home() {
     return { todayISO: now.toISOString(), nextWeekISO: nw.toISOString() };
   }, []);
 
-  const { data: recentMatches, loading: loadingRecent } = useApi('/matches', {
-    status: 'finished', limit: 5,
-  });
+  const { data: recentMatches, loading: loadingRecent } = useApi('/matches', { status: 'finished', limit: 5 });
   const { data: upcomingMatches, loading: loadingUpcoming } = useApi('/matches', {
     status: 'scheduled', from: todayISO, to: nextWeekISO, limit: 5,
   });
@@ -63,7 +71,7 @@ export default function Home() {
       <div className="relative overflow-hidden bg-white border-b border-brand-border">
         <div className="absolute inset-0 flex pointer-events-none select-none">
           <div className="flex-1 bg-hungarian-red opacity-[0.04]" />
-          <div className="flex-1 bg-white opacity-[0.01]" />
+          <div className="flex-1 bg-white" />
           <div className="flex-1 bg-hungarian-green opacity-[0.04]" />
         </div>
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-brand-primary opacity-[0.04] blur-[80px] rounded-full pointer-events-none" />
@@ -111,17 +119,22 @@ export default function Home() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-10">
-        <div className="grid grid-cols-3 gap-3 mb-10">
+        <div className="grid grid-cols-3 gap-4 mb-10">
           {LEAGUES.map(({ slug, name, color, descs: d }) => (
-            <Link key={slug} to={`/classifica/${slug}`} className="group card-hover p-4 text-center">
+            <Link
+              key={slug}
+              to={`/classifica/${slug}`}
+              className="group card-hover p-5 text-center"
+              style={{ boxShadow: `0 4px 20px ${color}15` }}
+            >
               <div
-                className="w-12 h-12 rounded-full mx-auto mb-2 flex items-center justify-center text-white text-xs font-extrabold transition-transform group-hover:scale-110 shadow-sm"
-                style={{ backgroundColor: color }}
+                className="w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-sm font-extrabold transition-transform group-hover:scale-110"
+                style={{ backgroundColor: color, boxShadow: `0 4px 14px ${color}50` }}
               >
                 {name}
               </div>
-              <p className="text-xs font-semibold text-gray-700">{name}</p>
-              <p className="text-[11px] text-brand-muted">{d[lang] || d.it}</p>
+              <p className="text-sm font-bold text-gray-800">{name}</p>
+              <p className="text-[11px] text-brand-muted mt-0.5">{d[lang] || d.it}</p>
             </Link>
           ))}
         </div>
@@ -130,20 +143,12 @@ export default function Home() {
           <div className="lg:col-span-2 space-y-8">
             <section>
               <SectionHeader title={t.home.recentResults} link="/risultati" linkLabel={t.home.seeAll} />
-              {loadingRecent ? <LoadingSpinner /> : (
-                recentMatches?.length
-                  ? <div className="space-y-1.5">{recentMatches.map(m => <MatchCard key={m._id} match={m} />)}</div>
-                  : <EmptyState icon="⚽" text={t.home.noResults} />
-              )}
+              <MatchList loading={loadingRecent} matches={recentMatches} emptyIcon="⚽" emptyText={t.home.noResults} />
             </section>
 
             <section>
               <SectionHeader title={t.home.upcoming} link="/calendario" linkLabel={t.home.calendar} />
-              {loadingUpcoming ? <LoadingSpinner /> : (
-                upcomingMatches?.length
-                  ? <div className="space-y-1.5">{upcomingMatches.map(m => <MatchCard key={m._id} match={m} />)}</div>
-                  : <EmptyState icon="📅" text={t.home.noUpcoming} />
-              )}
+              <MatchList loading={loadingUpcoming} matches={upcomingMatches} emptyIcon="📅" emptyText={t.home.noUpcoming} />
             </section>
           </div>
 
@@ -153,7 +158,7 @@ export default function Home() {
               {loadingStandings ? <LoadingSpinner /> : (
                 <div className="card overflow-hidden">
                   <div className="px-3 py-2 border-b border-brand-border bg-gray-50/50 text-xs font-semibold text-brand-muted">
-                    Nemzeti Bajnokság I · 2025/26
+                    {standingsData?.league?.name || 'Nemzeti Bajnokság I'} · 2025/26
                   </div>
                   <table className="w-full text-sm">
                     <tbody>
@@ -189,15 +194,17 @@ export default function Home() {
                       className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
                     >
                       <span className="text-brand-muted font-bold text-sm w-5 text-center shrink-0">{i + 1}</span>
-                      <div
-                        className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
-                        style={{ backgroundColor: row.player?.team?.primaryColor || '#333' }}
-                      >
-                        {row.player?.photo
-                          ? <img src={row.player.photo} className="w-8 h-8 rounded-full object-cover" alt="" />
-                          : row.player?.firstName?.[0]
-                        }
-                      </div>
+                      {row.player?.photo
+                        ? <img src={row.player.photo} className="w-8 h-8 rounded-full object-cover shrink-0" alt="" />
+                        : (
+                          <div
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0"
+                            style={{ backgroundColor: row.player?.team?.primaryColor || '#333' }}
+                          >
+                            {row.player?.firstName?.[0]}
+                          </div>
+                        )
+                      }
                       <div className="flex-1 min-w-0">
                         <p className="text-gray-900 text-sm font-medium truncate">
                           {row.player?.firstName} {row.player?.lastName}

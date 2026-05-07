@@ -19,7 +19,6 @@ export default function Footer() {
     <footer className="bg-white border-t border-brand-border mt-16">
       <div className="max-w-7xl mx-auto px-4 py-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-
           <div>
             <div className="flex items-center gap-2 mb-3">
               <div className="flex flex-col h-5 w-1 rounded overflow-hidden">
@@ -32,7 +31,6 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm text-brand-muted mb-4">{t.footer.desc}</p>
-
             <div className="flex gap-2">
               {LANGUAGES.map(({ code, flag, label }) => (
                 <button
@@ -66,7 +64,11 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold text-gray-900 mb-3">{t.footer.leagues}</h3>
             <ul className="space-y-2 text-sm text-brand-muted">
-              {[['nb1', 'NB I — Nemzeti Bajnokság I'], ['nb2', 'NB II — Nemzeti Bajnokság II'], ['u19', 'U19 Liga']].map(([slug, name]) => (
+              {[
+                ['nb1', 'NB I — Nemzeti Bajnokság I'],
+                ['nb2', 'NB II — Nemzeti Bajnokság II'],
+                ['u19', 'U19 Liga'],
+              ].map(([slug, name]) => (
                 <li key={slug}>
                   <Link to={`/classifica/${slug}`} className="hover:text-gray-900 transition-colors">{name}</Link>
                 </li>
